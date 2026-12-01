@@ -12,7 +12,13 @@ import { PathLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 setWorkerUrl(workerUrl);
 
 const TRAIL_SECONDS = 240;
-const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+// One font setup for every text layer, so they share a single glyph atlas.
+const TEXT = {
+  fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  fontWeight: 600,
+  fontSettings: { sdf: true },
+  characterSet: 'auto',
+};
 const COLOR = {
   feeder: [242, 165, 65],
   bus: [76, 201, 240],
@@ -27,7 +33,9 @@ const COLOR = {
 
 const basemapStyle = (url) => ({
   version: 8,
-  sources: { base: { type: 'geojson', data: url } },
+  // The basemap is tiny: tiling it up to z12 and overzooming beyond keeps
+  // the number of tiles, and the time until the whole map shows, low.
+  sources: { base: { type: 'geojson', data: url, maxzoom: 12 } },
   layers: [
     { id: 'sea', type: 'background', paint: { 'background-color': '#050913' } },
     fill('land', '#0c1220'),
@@ -248,9 +256,7 @@ function layers(model, t, areaLabels) {
       getText: (d) => d.text,
       getSize: 11,
       getColor: COLOR.area,
-      fontFamily: FONT,
-      fontWeight: 600,
-      characterSet: 'auto',
+      ...TEXT,
     }),
     new TextLayer({
       id: 'stop-labels',
@@ -262,12 +268,9 @@ function layers(model, t, areaLabels) {
       getTextAnchor: 'start',
       getAlignmentBaseline: 'center',
       getPixelOffset: [11, 0],
-      fontFamily: FONT,
-      fontWeight: 500,
-      fontSettings: { sdf: true },
       outlineWidth: 4,
       outlineColor: [...COLOR.ink, 255],
-      characterSet: 'auto',
+      ...TEXT,
     }),
     new TextLayer({
       id: 'group-label',
@@ -277,17 +280,14 @@ function layers(model, t, areaLabels) {
       getSize: 12,
       getColor: (d) => d.color,
       getPixelOffset: [0, -16],
-      fontFamily: FONT,
-      fontWeight: 700,
-      fontSettings: { sdf: true },
       outlineWidth: 4,
       outlineColor: [...COLOR.ink, 255],
-      characterSet: 'auto',
+      ...TEXT,
     }),
   ];
 }
 
-export async function createMapView(container, { basemapUrl }) {
+export async function createMapView(container, { basemapUrl, onFirstRender }) {
   const map = new MapLibreMap({
     container,
     style: basemapStyle(basemapUrl),
@@ -303,7 +303,21 @@ export async function createMapView(container, { basemapUrl }) {
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  const overlay = new MapLibreOverlay({ interleaved: true, layers: [] });
+  let model = null;
+  let lastTime = 0;
+  let drawn = false;
+  const overlay = new MapLibreOverlay({
+    interleaved: true,
+    layers: [],
+    // The first frame with the replay's layers can lag the map's load event
+    // (shaders, label atlas); report it so the UI knows the map is showing.
+    onAfterRender: () => {
+      if (!drawn && model) {
+        drawn = true;
+        onFirstRender?.();
+      }
+    },
+  });
   map.addControl(overlay);
 
   await new Promise((resolve, reject) => {
@@ -324,8 +338,6 @@ export async function createMapView(container, { basemapUrl }) {
     // Area names are decoration; the replay works without them.
   }
 
-  let model = null;
-  let lastTime = 0;
   return {
     setSimulation(sim) {
       model = buildModel(sim);

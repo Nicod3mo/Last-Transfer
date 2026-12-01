@@ -11,13 +11,20 @@ test('a 60-second hold saves all eight riders for 20 onboard passenger-minutes',
   await page.goto('/?hold=60&t=24:00:30');
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'map');
   await expect(page.locator('#map canvas').first()).toBeVisible();
+  // A canvas clipped by a collapsed container still counts as "visible", so
+  // check that the map really has room to draw.
+  const mapBox = await page.locator('#map').boundingBox();
+  expect(mapBox.height).toBeGreaterThan(200);
+  expect(mapBox.width).toBeGreaterThan(200);
   await expect(page.locator('#hold')).toHaveValue('60');
   await expect(stat(page, 'reach')).toHaveText('24:01:00');
   await expect(stat(page, 'depart')).toHaveText('24:01:00');
   await expect(stat(page, 'riders')).toHaveText('8 of 8');
   await expect(stat(page, 'cost')).toHaveText('20');
   await expect(page.locator('#clock')).toHaveText('24:00:30');
-  await page.waitForTimeout(500); // let the map draw the frame before the screenshot
+  // Set after deck.gl has drawn the replay's layers on the map.
+  await expect(page.locator('body')).toHaveAttribute('data-map-ready', 'true');
+  await expect(page.locator('#map-loading')).toBeHidden();
   await page.screenshot({ path: testInfo.outputPath('map-hold-60.png') });
 });
 

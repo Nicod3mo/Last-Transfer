@@ -114,9 +114,21 @@ code {
   min-height: 0;
 }
 
-.map {
+/* More specific than MapLibre's `.maplibregl-map { position: relative }`,
+   which loads later and would otherwise collapse the container to 0 px. */
+.map-view > .map {
   position: absolute;
   inset: 0;
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  pointer-events: none;
 }
 
 .legend {

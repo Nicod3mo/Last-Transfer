@@ -27,9 +27,6 @@
     { "type": "Feature", "properties": { "kind": "station", "name": "Port Meridian Interchange" }, "geometry": { "type": "Polygon", "coordinates": [[[-30.0058, -39.999], [-30.0018, -39.999], [-30.0018, -40.0014], [-30.0058, -40.0014], [-30.0058, -39.999]]] } },
     { "type": "Feature", "properties": { "kind": "label", "name": "OLD TOWN" }, "geometry": { "type": "Point", "coordinates": [-30.0215, -40.0285] } },
     { "type": "Feature", "properties": { "kind": "label", "name": "UNIVERSITY QUARTER" }, "geometry": { "type": "Point", "coordinates": [-30.0235, -39.9945] } },
-    { "type": "Feature", "properties": { "kind": "label", "name": "MARKET" }, "geometry": { "type": "Point", "coordinates": [-29.9905, -39.9925] } },
-    { "type": "Feature", "properties": { "kind": "label", "name": "HILLCREST" }, "geometry": { "type": "Point", "coordinates": [-29.9845, -39.983] } },
-    { "type": "Feature", "properties": { "kind": "label", "name": "NORTHFIELD" }, "geometry": { "type": "Point", "coordinates": [-29.975, -39.968] } },
     { "type": "Feature", "properties": { "kind": "label", "name": "MERIDIAN HARBOUR" }, "geometry": { "type": "Point", "coordinates": [-30.0865, -40.0145] } },
     { "type": "Feature", "properties": { "kind": "label", "name": "River Mere" }, "geometry": { "type": "Point", "coordinates": [-30.0435, -39.9745] } }
   ]

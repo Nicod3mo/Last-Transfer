@@ -11,6 +11,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   mapView: $('map-view'),
   map: $('map'),
+  mapLoading: $('map-loading'),
   timetableView: $('timetable-view'),
   timetable: $('timetable'),
   webglNotice: $('webgl-notice'),
@@ -239,7 +240,13 @@ async function setMode(mode) {
   if (mode === 'map' && !mapView) {
     try {
       const { createMapView } = await import('./map.js');
-      mapView = await createMapView(els.map, { basemapUrl: '/basemap.geojson' });
+      mapView = await createMapView(els.map, {
+        basemapUrl: '/basemap.geojson',
+        onFirstRender: () => {
+          document.body.dataset.mapReady = 'true';
+          els.mapLoading.hidden = true;
+        },
+      });
       mapView.setSimulation(state.sim);
     } catch (err) {
       console.error(err);
