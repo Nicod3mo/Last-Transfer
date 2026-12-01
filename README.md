@@ -198,11 +198,14 @@ with `rust-toolchain.toml`, `package-lock.json` with exact versions, pinned base
 
 1. **Go importer**: gofmt, vet, tests, and a check that the committed normalized scenario matches the
    importer's output.
-2. **Rust server**: rustfmt, clippy with warnings denied, tests.
-3. **Web build**: `npm ci` and the production build.
-4. **Acceptance**: builds the Docker image, runs it with `PORT=9090`, runs the post-deploy smoke command
+2. **Bundled feed**: MobilityData's GTFS validator (v8.0.1) must report no errors for
+   `fixtures/port-meridian-gtfs.zip`.
+3. **Rust server**: rustfmt, clippy with warnings denied, tests.
+4. **Web build**: `npm ci` and the production build.
+5. **Acceptance**: builds the Docker image, runs it with `PORT=9090`, runs the post-deploy smoke command
    against it, then runs the Playwright smoke test (map view, the shared controls, a copied link, and the
-   timetable view with WebGL disabled).
+   timetable view with WebGL disabled). Screenshots of the map and timetable views are kept as a
+   build artifact.
 
 ## Deploy
 

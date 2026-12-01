@@ -40,6 +40,27 @@ jobs:
             -o "$RUNNER_TEMP/normalized.json"
           diff -u ../fixtures/port-meridian.normalized.json "$RUNNER_TEMP/normalized.json"
 
+  feed:
+    name: Bundled feed passes the GTFS validator
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Run MobilityData's GTFS validator
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gtfs-validator.jar" \
+            https://github.com/MobilityData/gtfs-validator/releases/download/v8.0.1/gtfs-validator-8.0.1-cli.jar
+          java -jar "$RUNNER_TEMP/gtfs-validator.jar" \
+            -i fixtures/port-meridian-gtfs.zip -o "$RUNNER_TEMP/validation"
+          report="$RUNNER_TEMP/validation/report.json"
+          jq -r '.notices[] | "\(.severity)\t\(.code)\t\(.totalNotices)"' "$report"
+          errors=$(jq '[.notices[] | select(.severity == "ERROR")] | length' "$report")
+          echo "error notices: $errors"
+          test "$errors" -eq 0
+
   server:
     name: Rust server
     runs-on: ubuntu-24.04
