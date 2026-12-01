@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Replay one night interchange and decide whether the last bus should hold for the train." />
+    <title>Last Transfer</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b16'/%3E%3Cpath d='M6 22h20' stroke='%2334405e' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='11' cy='13' r='4' fill='%23f2a541'/%3E%3Ccircle cx='21' cy='13' r='4' fill='%234cc9f0'/%3E%3C/svg%3E"
+    />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body data-mode="loading">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Last Transfer</h1>
+        <p>Should the last bus wait for the train?</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="view-toggle" aria-pressed="false">Timetable view</button>
+        <button type="button" id="copy-link">Copy link</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section id="map-view" class="map-view" aria-label="Animated replay map">
+        <div id="map" class="map"></div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="swatch train"></span><span class="feeder-route">R1</span>&nbsp;train</li>
+          <li><span class="swatch bus"></span><span class="bus-route">N2</span>&nbsp;with the hold</li>
+          <li><span class="swatch ghost"></span><span class="bus-route">N2</span>&nbsp;as published</li>
+          <li><span class="swatch walk"></span>Transferring group</li>
+        </ul>
+      </section>
+
+      <section id="timetable-view" class="timetable-view" aria-label="Timetable" hidden>
+        <p id="webgl-notice" class="notice" hidden>
+          This browser can't run WebGL, so the replay is shown as a timetable.
+        </p>
+        <div id="timetable"></div>
+      </section>
+
+      <aside class="panel" aria-label="Hold decision">
+        <p class="eyebrow" id="scenario-name">Loading the scenario…</p>
+
+        <div class="control">
+          <label for="hold">Hold <span class="bus-route">N2</span> at <span id="interchange-name">the interchange</span></label>
+          <div class="slider-row">
+            <input type="range" id="hold" min="0" max="300" step="1" value="0" />
+            <output id="hold-out" for="hold">0 s</output>
+          </div>
+        </div>
+
+        <form id="command-form" class="command" autocomplete="off">
+          <label for="command">Dispatcher command</label>
+          <div class="command-row">
+            <input id="command" type="text" placeholder="hold N2 60s" maxlength="64" spellcheck="false" autocapitalize="off" />
+            <button type="submit">Apply</button>
+          </div>
+          <p id="command-error" class="error" role="alert"></p>
+        </form>
+
+        <dl class="stats" aria-live="polite">
+          <div class="stat">
+            <dt>Group reaches the bus</dt>
+            <dd id="stat-reach">--:--:--</dd>
+            <dd class="note" id="stat-reach-note"></dd>
+          </div>
+          <div class="stat">
+            <dt><span class="bus-route">N2</span> departs</dt>
+            <dd id="stat-depart">--:--:--</dd>
+            <dd class="note" id="stat-depart-note"></dd>
+          </div>
+          <div class="stat">
+            <dt>Riders who make it</dt>
+            <dd id="stat-riders">–</dd>
+            <dd class="note" id="stat-riders-note"></dd>
+          </div>
+          <div class="stat">
+            <dt>Added passenger-minutes</dt>
+            <dd id="stat-cost">–</dd>
+            <dd class="note" id="stat-cost-note"></dd>
+          </div>
+        </dl>
+
+        <p id="verdict" class="verdict"></p>
+        <p class="min-hold">
+          <span id="min-hold-text"></span>
+          <button type="button" id="use-min-hold" hidden>Use it</button>
+        </p>
+
+        <details class="data">
+          <summary>Data and downloads</summary>
+          <label class="file"
+            >Load a normalized scenario JSON
+            <input type="file" id="scenario-file" accept=".json,application/json" />
+          </label>
+          <p id="data-error" class="error" role="alert"></p>
+          <button type="button" id="reset-scenario" hidden>Back to the bundled scenario</button>
+          <ul class="downloads">
+            <li><a href="/downloads/port-meridian-gtfs.zip" download>Bundled GTFS feed (ZIP)</a></li>
+            <li><a href="/downloads/port-meridian.scenario.json" download>Scenario input (JSON)</a></li>
+            <li><a href="/downloads/port-meridian.normalized.json" download>Normalized scenario (JSON)</a></li>
+          </ul>
+          <p class="hint">
+            Build your own with <code>lasttransfer-import</code> from an agency's GTFS feed. Connections
+            beyond this bus are outside the model.
+          </p>
+        </details>
+      </aside>
+    </main>
+
+    <footer class="playback" aria-label="Playback">
+      <button type="button" id="play" class="play" aria-label="Play">Play</button>
+      <input type="range" id="scrubber" min="0" max="1" step="1" value="0" aria-label="Replay time" />
+      <output id="clock" class="clock">--:--:--</output>
+      <label class="speed"
+        >Speed
+        <select id="speed">
+          <option value="5">5×</option>
+          <option value="10">10×</option>
+          <option value="20" selected>20×</option>
+          <option value="60">60×</option>
+        </select>
+      </label>
+      <p id="status" class="status"></p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

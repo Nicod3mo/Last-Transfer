@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  importer:
+    name: Go importer
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: importer
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.24.13"
+          cache: false
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "$unformatted"; exit 1; fi
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Normalized fixture matches the importer
+        run: |
+          go run ./cmd/lasttransfer-import \
+            -feed ../fixtures/port-meridian-gtfs.zip \
+            -scenario ../fixtures/port-meridian.scenario.json \
+            -feeder-trip R1-2335 -bus-trip N2-2350 \
+            -o "$RUNNER_TEMP/normalized.json"
+          diff -u ../fixtures/port-meridian.normalized.json "$RUNNER_TEMP/normalized.json"
+
+  server:
+    name: Rust server
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install Rust 1.95.0
+        run: rustup toolchain install 1.95.0 --profile minimal -c rustfmt -c clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  web:
+    name: Web build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "24.22.3"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  acceptance:
+    name: Image, smoke command and browser test
+    needs: [importer, server, web]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build the image
+        run: docker build -t last-transfer:ci .
+      - name: Run it on a non-default PORT
+        run: |
+          docker run -d --name last-transfer -e PORT=9090 -p 9090:9090 last-transfer:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:9090/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs last-transfer
+          exit 1
+      - name: Post-deploy smoke command
+        run: bash scripts/smoke.sh http://localhost:9090
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "24.22.3"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Browser smoke test
+        working-directory: web
+        env:
+          BASE_URL: http://localhost:9090
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: screenshots
+          path: web/test-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7
+      - name: Server logs
+        if: always()
+        run: docker logs last-transfer || true

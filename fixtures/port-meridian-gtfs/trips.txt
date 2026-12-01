@@ -1,0 +1,5 @@
+route_id,service_id,trip_id,trip_headsign,direction_id
+R1,NIGHT,R1-2305,Port Meridian Interchange,0
+R1,NIGHT,R1-2335,Port Meridian Interchange,0
+N2,NIGHT,N2-2320,Northfield Depot,0
+N2,NIGHT,N2-2350,Northfield Depot,0

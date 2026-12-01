@@ -1,0 +1,154 @@
+{
+  "schema": "last-transfer.scenario.v1",
+  "name": "Port Meridian: last N2 after the 23:35 R1",
+  "source": {
+    "feed": "port-meridian-gtfs.zip",
+    "agency": "Port Meridian Transit (fictional)",
+    "timezone": "Atlantic/South_Georgia",
+    "feed_version": "2026-11-30"
+  },
+  "interchange": {
+    "name": "Port Meridian Interchange",
+    "from_stop_id": "INT_RAIL",
+    "to_stop_id": "INT_BUS",
+    "walk_seconds": 90
+  },
+  "riders": {
+    "transferring": 8,
+    "onboard": 20
+  },
+  "feeder": {
+    "trip_id": "R1-2335",
+    "route_id": "R1",
+    "route_short_name": "R1",
+    "route_long_name": "Harbour Line",
+    "route_type": 2,
+    "route_color": "F2A541",
+    "headsign": "Port Meridian Interchange",
+    "service_id": "NIGHT",
+    "stops": [
+      {
+        "stop_id": "R1_HJ",
+        "name": "Harbour Junction",
+        "lat": -40.01,
+        "lon": -30.06,
+        "sequence": 1,
+        "arrival": 85260,
+        "departure": 85260,
+        "arrival_text": "23:41:00",
+        "departure_text": "23:41:00"
+      },
+      {
+        "stop_id": "R1_ML",
+        "name": "Mill Lane",
+        "lat": -40.0062,
+        "lon": -30.0405,
+        "sequence": 2,
+        "arrival": 85590,
+        "departure": 85590,
+        "arrival_text": "23:46:30",
+        "departure_text": "23:46:30"
+      },
+      {
+        "stop_id": "R1_UN",
+        "name": "University",
+        "lat": -40.0025,
+        "lon": -30.022,
+        "sequence": 3,
+        "arrival": 85920,
+        "departure": 85920,
+        "arrival_text": "23:52:00",
+        "departure_text": "23:52:00"
+      },
+      {
+        "stop_id": "INT_RAIL",
+        "name": "Port Meridian Interchange Platform 1",
+        "lat": -40,
+        "lon": -30.004,
+        "sequence": 4,
+        "arrival": 86370,
+        "departure": 86370,
+        "arrival_text": "23:59:30",
+        "departure_text": "23:59:30"
+      }
+    ]
+  },
+  "bus": {
+    "trip_id": "N2-2350",
+    "route_id": "N2",
+    "route_short_name": "N2",
+    "route_long_name": "Old Town - Northfield Night Bus",
+    "route_type": 3,
+    "route_color": "4CC9F0",
+    "headsign": "Northfield Depot",
+    "service_id": "NIGHT",
+    "stops": [
+      {
+        "stop_id": "N2_OT",
+        "name": "Old Town",
+        "lat": -40.022,
+        "lon": -30.0105,
+        "sequence": 1,
+        "arrival": 85800,
+        "departure": 85800,
+        "arrival_text": "23:50:00",
+        "departure_text": "23:50:00"
+      },
+      {
+        "stop_id": "N2_CA",
+        "name": "Cathedral",
+        "lat": -40.0112,
+        "lon": -30.0062,
+        "sequence": 2,
+        "arrival": 86070,
+        "departure": 86070,
+        "arrival_text": "23:54:30",
+        "departure_text": "23:54:30"
+      },
+      {
+        "stop_id": "INT_BUS",
+        "name": "Port Meridian Interchange Bay N2",
+        "lat": -40.0006,
+        "lon": -30.0028,
+        "sequence": 3,
+        "arrival": 86310,
+        "departure": 86400,
+        "arrival_text": "23:58:30",
+        "departure_text": "24:00:00"
+      },
+      {
+        "stop_id": "N2_MS",
+        "name": "Market Square",
+        "lat": -39.9915,
+        "lon": -29.9985,
+        "sequence": 4,
+        "arrival": 86640,
+        "departure": 86640,
+        "arrival_text": "24:04:00",
+        "departure_text": "24:04:00"
+      },
+      {
+        "stop_id": "N2_HC",
+        "name": "Hillcrest",
+        "lat": -39.9825,
+        "lon": -29.9925,
+        "sequence": 5,
+        "arrival": 86940,
+        "departure": 86940,
+        "arrival_text": "24:09:00",
+        "departure_text": "24:09:00"
+      },
+      {
+        "stop_id": "N2_NF",
+        "name": "Northfield Depot",
+        "lat": -39.972,
+        "lon": -29.985,
+        "sequence": 6,
+        "arrival": 87300,
+        "departure": 87300,
+        "arrival_text": "24:15:00",
+        "departure_text": "24:15:00"
+      }
+    ]
+  }
+}

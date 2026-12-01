@@ -1,0 +1,8 @@
+{
+  "name": "Port Meridian: last N2 after the 23:35 R1",
+  "from_stop_id": "INT_RAIL",
+  "to_stop_id": "INT_BUS",
+  "walk_seconds": 90,
+  "transferring_riders": 8,
+  "onboard_passengers": 20
+}

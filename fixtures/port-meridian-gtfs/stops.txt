@@ -1,0 +1,12 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code
+INT,Port Meridian Interchange,-40.0003,-30.0034,1,,
+INT_RAIL,Port Meridian Interchange Platform 1,-40.0000,-30.0040,0,INT,1
+INT_BUS,Port Meridian Interchange Bay N2,-40.0006,-30.0028,0,INT,N2
+R1_HJ,Harbour Junction,-40.0100,-30.0600,0,,
+R1_ML,Mill Lane,-40.0062,-30.0405,0,,
+R1_UN,University,-40.0025,-30.0220,0,,
+N2_OT,Old Town,-40.0220,-30.0105,0,,
+N2_CA,Cathedral,-40.0112,-30.0062,0,,
+N2_MS,Market Square,-39.9915,-29.9985,0,,
+N2_HC,Hillcrest,-39.9825,-29.9925,0,,
+N2_NF,Northfield Depot,-39.9720,-29.9850,0,,
