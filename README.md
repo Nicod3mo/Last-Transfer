@@ -1,5 +1,7 @@
 # Last Transfer
 
+[![CI](https://github.com/Nicod3mo/Last-Transfer/actions/workflows/ci.yml/badge.svg)](https://github.com/Nicod3mo/Last-Transfer/actions/workflows/ci.yml)
+
 A night dispatcher has one decision to make: **should the last bus wait for the incoming train?**
 
 Last Transfer replays one interchange from a GTFS Schedule feed and compares a proposed hold with the
